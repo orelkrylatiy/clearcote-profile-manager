@@ -1,5 +1,7 @@
 "use client";
 
+import TagPill from "./TagPill";
+
 // One profile in the list.
 //
 // What a card has to answer at a glance, for someone who launches a dozen of these a day: which one
@@ -118,7 +120,7 @@ const TONES: Record<Tone, string> = {
 
 function Chip({ children, tone = "plain", title }: { children: React.ReactNode; tone?: Tone; title?: string }) {
   return (
-    <span title={title} className={`max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px] ${TONES[tone]}`}>
+    <span title={title} className={`max-w-full truncate rounded-md px-2 py-1 text-xs ${TONES[tone]}`}>
       {children}
     </span>
   );
@@ -186,7 +188,7 @@ export default function ProfileCard(props: CardProps) {
       className={
         // focus-within:z-20 — an open ⋯ menu holds focus, and without raising its card the NEXT card
         // (positioned, later in the DOM) painted over the menu's lower items.
-        "group relative flex flex-col rounded-xl border bg-surface/80 p-4 shadow-card outline-none transition duration-200 focus-within:z-20 " +
+        "group relative flex flex-col rounded-2xl border bg-surface p-5 shadow-card outline-none transition duration-200 focus-within:z-20 " +
         "focus-visible:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/40 " +
         (props.selected
           ? "border-accent/70 bg-accent/5"
@@ -208,10 +210,10 @@ export default function ProfileCard(props: CardProps) {
           }
         />
         <div className="min-w-0 flex-1">
-          <div className="truncate font-medium" title={name}>
+          <div className="truncate text-base font-semibold" title={name}>
             {name}
           </div>
-          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[11px] text-fog/40">
+          <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-fog/55">
             <span
               className="shrink-0"
               title={p.lastLaunchedAt ? t("Last launched {when}", { when: new Date(p.lastLaunchedAt).toLocaleString() }) : undefined}
@@ -279,15 +281,7 @@ export default function ProfileCard(props: CardProps) {
         {p.disableGpuFingerprint && <Chip>{t("real gpu")}</Chip>}
         {p.canvasBridgeUrl && <Chip tone="accent">{t("bridge")}</Chip>}
         {(p.tags || []).map((tag) => (
-          <button
-            key={tag}
-            type="button"
-            onClick={() => props.onFilterTag(tag)}
-            title={t("Show only profiles tagged #{tag}", { tag })}
-            className={`max-w-full truncate rounded-md px-1.5 py-0.5 text-[10px] hover:ring-1 hover:ring-accent/50 ${TONES.plain}`}
-          >
-            #{tag}
-          </button>
+          <TagPill key={tag} tag={tag} onClick={() => props.onFilterTag(tag)} />
         ))}
       </div>
 

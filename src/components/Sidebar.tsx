@@ -1,5 +1,8 @@
 "use client";
 
+import TagPill from "./TagPill";
+import UiIcon from "./UiIcon";
+
 // The workspace's left column: which page (Profiles, Proxies), which list (all, running, needs
 // attention, used this week), the groups and tags to narrow it, and every browser open right now.
 //
@@ -22,15 +25,15 @@ export interface RunningItem {
 }
 
 const item =
-  "flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] transition outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
-const on = "bg-elevate text-fog";
+  "flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2.5 text-left text-sm transition outline-none focus-visible:ring-2 focus-visible:ring-accent/50";
+const on = "bg-accent/10 text-accent font-semibold";
 const off = "text-fog/65 hover:bg-elevate hover:text-fog";
-const head = "px-2.5 pb-1 pt-4 text-[10px] font-semibold uppercase tracking-[0.08em] text-fog/35";
+const head = "px-2.5 pb-1 pt-4 text-xs font-semibold uppercase tracking-wide text-fog/55";
 
 function Count({ n, tone }: { n: number; tone?: "warn" }) {
   if (!n) return null;
   return (
-    <span aria-hidden className={"shrink-0 text-[11px] tabular-nums " + (tone === "warn" ? "text-warn" : "text-fog/35")}>
+    <span aria-hidden className={"shrink-0 text-xs tabular-nums " + (tone === "warn" ? "text-warn" : "text-fog/35")}>
       {n}
     </span>
   );
@@ -66,7 +69,7 @@ export default function Sidebar(props: {
   return (
     <aside
       aria-label={t("Workspace")}
-      className="flex h-full w-60 shrink-0 flex-col border-r border-line bg-panel/60 backdrop-blur"
+      className="flex h-full w-64 shrink-0 flex-col border-r border-line bg-panel/60 backdrop-blur"
     >
       <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
         <div className={head}>{t("Library")}</div>
@@ -80,7 +83,7 @@ export default function Sidebar(props: {
           }}
           aria-current={profilesPage && props.view === "all" && !props.group && !props.tag ? "page" : undefined}
         >
-          <span className="truncate">{t(VIEW_LABELS.all)}</span>
+          <span className="flex min-w-0 items-center gap-2"><UiIcon name="grid" /><span className="truncate">{t(VIEW_LABELS.all)}</span></span>
           <Count n={props.counts.all} />
         </button>
         {views.slice(1).map((v) => {
@@ -100,13 +103,13 @@ export default function Sidebar(props: {
             >
               {/* "Running · 2" keeps the old toolbar toggle's accessible name. */}
               {v === "running" ? (
-                <span className="truncate">
-                  {t(VIEW_LABELS.running)}
+                <span className="flex min-w-0 items-center gap-2">
+                  <UiIcon name="play" />{t(VIEW_LABELS.running)}
                   {n ? ` · ${n}` : ""}
                 </span>
               ) : (
                 <>
-                  <span className="truncate">{t(VIEW_LABELS[v])}</span>
+                  <span className="flex min-w-0 items-center gap-2"><UiIcon name={v === "attention" ? "alert" : "clock"} /><span className="truncate">{t(VIEW_LABELS[v])}</span></span>
                   <Count n={n} tone={v === "attention" ? "warn" : undefined} />
                 </>
               )}
@@ -118,7 +121,7 @@ export default function Sidebar(props: {
           aria-current={props.page === "proxies" ? "page" : undefined}
           onClick={() => props.onPage("proxies")}
         >
-          <span className="truncate">{t("Proxies")}</span>
+          <span className="flex min-w-0 items-center gap-2"><UiIcon name="globe" /><span className="truncate">{t("Proxies")}</span></span>
           <Count n={props.proxies} />
         </button>
         {props.tasks !== undefined && (
@@ -128,7 +131,7 @@ export default function Sidebar(props: {
             onClick={() => props.onPage("tasks")}
             data-nav-tasks="1"
           >
-            <span className="truncate">{t("Tasks")}</span>
+            <span className="flex min-w-0 items-center gap-2"><UiIcon name="tasks" /><span className="truncate">{t("Tasks")}</span></span>
             <Count n={props.tasks} />
           </button>
         )}
@@ -138,7 +141,7 @@ export default function Sidebar(props: {
           onClick={() => props.onPage("devices")}
           data-nav-devices="1"
         >
-          <span className="truncate">{t("Device profiles")}</span>
+          <span className="flex min-w-0 items-center gap-2"><UiIcon name="devices" /><span className="truncate">{t("Device profiles")}</span></span>
           <Count n={props.devices} />
         </button>
         {props.extensions !== undefined && (
@@ -148,7 +151,7 @@ export default function Sidebar(props: {
             onClick={() => props.onPage("extensions")}
             data-nav-extensions="1"
           >
-            <span className="truncate">{t("Extensions")}</span>
+            <span className="flex min-w-0 items-center gap-2"><UiIcon name="extensions" /><span className="truncate">{t("Extensions")}</span></span>
             <Count n={props.extensions} />
           </button>
         )}
@@ -170,7 +173,7 @@ export default function Sidebar(props: {
                     props.onGroup(active ? null : { key: g.key, name: g.name });
                   }}
                 >
-                  <span className="truncate">{g.name}</span>
+                  <span className="flex min-w-0 items-center gap-2"><UiIcon name="folder" /><span className="truncate">{g.name}</span></span>
                   <Count n={g.count} />
                 </button>
               );
@@ -181,25 +184,14 @@ export default function Sidebar(props: {
         {props.tags.length > 0 && (
           <>
             <div className={head}>{t("Tags")}</div>
-            <div className="flex flex-wrap gap-1 px-2">
+            <div className="flex flex-wrap gap-1.5 px-2">
               {props.tags.slice(0, 30).map(({ tag, count }) => {
                 const active = profilesPage && props.tag?.toLowerCase() === tag.toLowerCase();
                 return (
-                  <button
-                    key={tag}
-                    className={
-                      "rounded-md px-1.5 py-0.5 text-[11px] transition outline-none focus-visible:ring-2 focus-visible:ring-accent/50 " +
-                      (active ? "bg-accent/15 text-accent" : "bg-elevate text-fog/60 hover:text-fog")
-                    }
-                    aria-pressed={active}
-                    aria-label={t("Show only profiles tagged #{tag}", { tag })}
-                    onClick={() => {
-                      props.onPage("profiles");
-                      props.onTag(active ? null : tag);
-                    }}
-                  >
-                    #{tag} <span className="text-fog/35">{count}</span>
-                  </button>
+                  <TagPill key={tag} tag={tag} count={count} active={active} onClick={() => {
+                    props.onPage("profiles");
+                    props.onTag(active ? null : tag);
+                  }} />
                 );
               })}
             </div>

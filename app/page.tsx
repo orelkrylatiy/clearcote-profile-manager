@@ -1,5 +1,7 @@
 "use client";
 
+import UiIcon from "@/components/UiIcon";
+
 import { needsHelper, ACCOUNT_WHY } from "@/lib/webPreview";
 import { t, tRich, useLocale } from "@/lib/i18n";
 import { takeJustPaired } from "@/lib/helperBridge";
@@ -1736,7 +1738,7 @@ function Manager() {
                 e.preventDefault();
                 setQuery("");
               } else if (e.key === "ArrowDown" || e.key === "Enter") {
-                const first = document.querySelector<HTMLElement>("[data-card]");
+                const first = document.querySelector<HTMLElement>("[data-card], [data-row]");
                 if (first) {
                   e.preventDefault();
                   first.focus();
@@ -1748,11 +1750,11 @@ function Manager() {
             {(["cards", "table"] as const).map((l) => (
               <button
                 key={l}
-                className={"px-2.5 py-1.5 text-xs font-medium transition " + (layout === l ? "bg-elevate text-fog" : "text-fog/55 hover:text-fog")}
+                className={"inline-flex items-center gap-2 px-3 py-2 text-sm font-medium transition " + (layout === l ? "bg-accent/10 text-accent" : "text-fog/65 hover:text-fog")}
                 aria-pressed={layout === l}
                 onClick={() => changeLayout(l)}
               >
-                {l === "cards" ? t("Cards") : t("Table")}
+                <UiIcon name={l === "cards" ? "grid" : "table"} /> {l === "cards" ? t("Cards") : t("Table")}
               </button>
             ))}
           </div>

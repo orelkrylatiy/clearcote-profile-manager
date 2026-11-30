@@ -1,5 +1,10 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
+import { COLUMNS, COLUMN_KEYS, WIDTH_KEY, normalizeWidths, clampWidth, type Column, type Widths } from "@/lib/tableAppearance";
+import TagPill from "./TagPill";
+import UiIcon from "./UiIcon";
+
 // The list as a dense table, for people with dozens or hundreds of profiles: one line each, the
 // facts that tell profiles apart in columns, and the same ⋯ menu as a card. Clicking a row opens
 // its details beside the list.
@@ -68,7 +73,7 @@ function Row(props: RowProps) {
         (props.open ? "bg-elevate " : props.selected ? "bg-accent/5 " : "hover:bg-elevate/60 ")
       }
     >
-      <td className="w-8 py-2 pl-3 pr-1">
+      <td className="py-3 pl-4 pr-1">
         <input
           type="checkbox"
           aria-label={t("Select {name}", { name })}
@@ -81,16 +86,16 @@ function Row(props: RowProps) {
           }
         />
       </td>
-      <td className="w-4 px-1">
+      <td className="px-1">
         <Status p={props} />
       </td>
-      <td className="max-w-[16rem] px-2 py-2">
-        <div className="truncate text-[13px] font-medium" title={name}>
+      <td className="min-w-0 px-3 py-3">
+        <div className="truncate text-[15px] font-semibold" title={name}>
           {name}
         </div>
-        {p.group && <div className="truncate text-[11px] text-fog/40">{p.group}</div>}
+        {p.group && <div className="mt-0.5 truncate text-xs text-fog/55">{p.group}</div>}
       </td>
-      <td className="max-w-[13rem] px-2 py-2 text-[12px]">
+      <td className="px-3 py-3 text-sm">
         {props.cloud ? (
           <span className="text-iris">{props.cloud.exit ?? t("cloud")}</span>
         ) : geo ? (
@@ -98,33 +103,23 @@ function Row(props: RowProps) {
             {geo.text}
           </span>
         ) : proxy ? (
-          <span className="block truncate font-mono text-[11px] text-fog/50" title={proxy}>
+          <span className="block truncate font-mono text-xs text-fog/65" title={proxy}>
             {proxy}
           </span>
         ) : (
           <span className="text-fog/35">{t("this computer")}</span>
         )}
       </td>
-      <td className="hidden max-w-[12rem] px-2 py-2 text-[12px] text-fog/60 xl:table-cell">
+      <td className="px-3 py-3 text-sm text-fog/70">
         <span className="block truncate">{personaLabel(p)}</span>
         {version.kind !== "latest" && <span className="block truncate text-[11px] text-iris">{t(version.label)}</span>}
       </td>
-      <td className="hidden max-w-[12rem] px-2 py-2 lg:table-cell">
-        <div className="flex flex-wrap gap-1">
-          {tags.slice(0, 3).map((tag) => (
-            <button
-              key={tag}
-              className="rounded bg-elevate px-1.5 py-px text-[10px] text-fog/55 hover:text-fog"
-              onClick={() => props.onFilterTag(tag)}
-              title={t("Show only profiles tagged #{tag}", { tag })}
-            >
-              #{tag}
-            </button>
-          ))}
-          {tags.length > 3 && <span className="text-[10px] text-fog/35">+{tags.length - 3}</span>}
+      <td className="px-3 py-3">
+        <div className="flex flex-wrap gap-1.5">
+          {tags.map((tag) => <TagPill key={tag} tag={tag} onClick={() => props.onFilterTag(tag)} />)}
         </div>
       </td>
-      <td className="whitespace-nowrap px-2 py-2 text-[12px] text-fog/45">{used ?? t("never")}</td>
+      <td className="truncate whitespace-nowrap px-3 py-3 text-sm text-fog/60">{used ?? t("never")}</td>
       <td className="px-2 py-2">
         {props.attention.length > 0 && (
           <span className="whitespace-nowrap rounded bg-warn/10 px-1.5 py-px text-[11px] text-warn" title={props.attention.map((a) => a.text).join("\n")}>
@@ -132,27 +127,27 @@ function Row(props: RowProps) {
           </span>
         )}
       </td>
-      <td className="whitespace-nowrap py-1.5 pl-2 pr-3 text-right">
+      <td className="whitespace-nowrap py-2 pl-2 pr-3 text-right">
         <div className="inline-flex items-center gap-1">
           {props.cloud ? (
             <button
-              className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-semibold hover:bg-elevate disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-2.5 py-2 text-xs font-semibold hover:bg-elevate disabled:opacity-50"
               onClick={props.onCloudOpen}
               disabled={props.cloud.status !== "running"}
             >
               {t("Open window")}
             </button>
           ) : props.running ? (
-            <button className="rounded-md border border-line-strong px-2 py-1 text-[11px] font-semibold hover:bg-elevate" onClick={props.onStop}>
-              {t("Stop")}
+            <button className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong px-2.5 py-2 text-xs font-semibold hover:bg-elevate" onClick={props.onStop}>
+              <UiIcon name="stop" /> {t("Stop")}
             </button>
           ) : (
             <button
-              className="rounded-md bg-sheen px-2.5 py-1 text-[11px] font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sheen px-3 py-2 text-xs font-semibold text-[#07080a] hover:opacity-95 disabled:opacity-50"
               onClick={props.onLaunch}
               disabled={busyHere}
             >
-              {props.launching ? (props.download ? `${props.download.pct}%` : t("Launching…")) : t("Launch")}
+              <UiIcon name="play" /> {props.launching ? (props.download ? `${props.download.pct}%` : t("Launching…")) : t("Launch")}
             </button>
           )}
           <Menu label={t("More actions for {name}", { name })} items={profileMenuItems(props)} />
@@ -163,29 +158,62 @@ function Row(props: RowProps) {
 }
 
 export default function ProfileTable({ rows }: { rows: RowProps[] }) {
-  const th = "px-2 py-2 text-left text-[10px] font-semibold uppercase tracking-[0.08em] text-fog/40";
+  const [widths, setWidths] = useState<Widths>(() => normalizeWidths(null));
+  const [ready, setReady] = useState(false);
+  const drag = useRef<{ key: Column; x: number; width: number; pointer: number } | null>(null);
+  useEffect(() => {
+    try { setWidths(normalizeWidths(JSON.parse(localStorage.getItem(WIDTH_KEY) ?? "null"))); } catch { /* use defaults */ }
+    setReady(true);
+  }, []);
+  useEffect(() => {
+    if (ready) try { localStorage.setItem(WIDTH_KEY, JSON.stringify(widths)); } catch { /* optional preference */ }
+  }, [ready, widths]);
+  const resize = (key: Column, width: number) => setWidths(prev => ({ ...prev, [key]: clampWidth(key, width) }));
+  const labels: Record<Column, string> = {
+    name: t("Name"), exit: t("Exit"), persona: t("Persona"), tags: t("Tags"),
+    used: t("Last used"), issues: t("Issues"), actions: t("Actions"),
+  };
   return (
-    <div className="overflow-x-auto rounded-xl border border-line bg-surface/70 shadow-card">
-      <table className="w-full min-w-[640px] border-collapse" data-profile-table>
-        <thead className="border-b border-line">
+    <div className="profile-table-shell overflow-x-auto rounded-2xl border border-line bg-surface shadow-card">
+      <table className="profile-table table-fixed border-collapse" style={{ width: 58 + COLUMN_KEYS.reduce((sum, key) => sum + widths[key], 0), minWidth: "100%" }} data-profile-table>
+        <colgroup><col style={{ width: 38 }} /><col style={{ width: 20 }} />
+          {COLUMN_KEYS.map(key => <col key={key} style={{ width: widths[key] }} />)}
+        </colgroup>
+        <thead className="border-b border-line bg-panel">
           <tr>
-            <th className="w-8 py-2 pl-3 pr-1" />
-            <th className="w-4 px-1" />
-            <th className={th}>{t("Name")}</th>
-            <th className={th}>{t("Exit")}</th>
-            <th className={th + " hidden xl:table-cell"}>{t("Persona")}</th>
-            <th className={th + " hidden lg:table-cell"}>{t("Tags")}</th>
-            <th className={th}>{t("Last used")}</th>
-            <th className={th}>
-              <span className="sr-only">{t("Issues")}</span>
-            </th>
-            <th className="py-2 pl-2 pr-3" />
+            <th scope="col" /><th scope="col" />
+            {COLUMN_KEYS.map(key => (
+              <th key={key} scope="col" className="relative px-3 py-3 text-left text-xs font-semibold text-fog/65">
+                <span className="block truncate pr-2">{labels[key]}</span>
+                <span role="separator" aria-orientation="vertical" aria-label={labels[key] + " — resize"}
+                  aria-valuemin={COLUMNS[key].min} aria-valuemax={COLUMNS[key].max} aria-valuenow={widths[key]}
+                  tabIndex={0} className="column-resizer" title="Drag to resize · double-click to reset"
+                  onPointerDown={e => {
+                    if (e.button !== 0) return;
+                    e.preventDefault();
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                    drag.current = { key, x: e.clientX, width: widths[key], pointer: e.pointerId };
+                  }}
+                  onPointerMove={e => {
+                    const d = drag.current;
+                    if (d?.key === key && d.pointer === e.pointerId) resize(key, d.width + e.clientX - d.x);
+                  }}
+                  onLostPointerCapture={() => { drag.current = null; }}
+                  onPointerUp={() => { drag.current = null; }}
+                  onPointerCancel={() => { drag.current = null; }}
+                  onDoubleClick={() => resize(key, COLUMNS[key].initial)}
+                  onKeyDown={e => {
+                    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight" && e.key !== "Home") return;
+                    e.preventDefault(); e.stopPropagation();
+                    resize(key, e.key === "Home" ? COLUMNS[key].initial : widths[key] + (e.key === "ArrowRight" ? 16 : -16));
+                  }}
+                />
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((r) => (
-            <Row key={r.profile.id} {...r} />
-          ))}
+          {rows.map(r => <Row key={r.profile.id} {...r} />)}
         </tbody>
       </table>
     </div>

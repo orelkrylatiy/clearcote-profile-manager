@@ -1,5 +1,7 @@
 "use client";
 
+import TagPill from "./TagPill";
+
 // One profile's details beside the list: what it is, where it exits, what is wrong with it and the
 // one action that fixes each thing. Read-mostly — every setting still lives in the editor, which
 // "Edit" (or a Fix →) opens on the right field.
@@ -211,9 +213,7 @@ export default function ProfileInspector(
             {(p.tags ?? []).length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1">
                 {(p.tags ?? []).map((tag) => (
-                  <button key={tag} className="rounded bg-elevate px-1.5 py-px text-[11px] text-fog/60 hover:text-fog" onClick={() => props.onFilterTag(tag)}>
-                    #{tag}
-                  </button>
+                  <TagPill key={tag} tag={tag} onClick={() => props.onFilterTag(tag)} />
                 ))}
               </div>
             )}

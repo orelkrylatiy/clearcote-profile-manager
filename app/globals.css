@@ -9,8 +9,8 @@
    --line / --elevate are full rgba (theme-aware hairlines + subtle fills). */
 :root {
   /* Dark — the default. Deep, glossy Ink base with the brand palette. */
-  --c-ink: 7 8 10; /* #07080a */
-  --c-surface: 13 15 19; /* #0d0f13 */
+  --c-ink: 13 17 24; /* #07080a */
+  --c-surface: 22 28 38; /* #0d0f13 */
   --c-fg: 230 233 238; /* #e6e9ee */
   --c-accent: 56 224 214; /* #38e0d6 Clear Cyan */
   --c-sky: 110 231 255; /* #6ee7ff */
@@ -19,22 +19,22 @@
   --line-strong: rgba(255, 255, 255, 0.16);
   --elevate: rgba(255, 255, 255, 0.05);
   --scrollthumb: #1b2030;
-  --sheen-a: rgba(56, 224, 214, 0.1);
-  --sheen-b: rgba(167, 139, 250, 0.06);
+  --sheen-a: rgba(56, 224, 214, 0.035);
+  --sheen-b: rgba(167, 139, 250, 0.025);
   /* Status colours. Light tints on dark, deep shades on light — a -300/-400 tint on white paper
      fails contrast, which is what the fixed Tailwind shades did. */
   --c-ok: 52 211 153; /* emerald-400 */
   --c-warn: 251 191 36; /* amber-400 */
   --c-danger: 251 113 133; /* rose-400 */
   /* sidebar tint, and the lift under cards/tables (dark relies on the borders alone) */
-  --c-panel: 13 15 19;
+  --c-panel: 17 23 32;
   --card-shadow: 0 0 #0000;
   --scrim: rgba(0, 0, 0, 0.6);
 }
 
 html.light {
   /* Light — warm paper base, deepened teal accent for contrast (brand light variant). */
-  --c-ink: 248 247 242; /* #f8f7f2 warm paper page bg */
+  --c-ink: 246 248 252; /* #f8f7f2 warm paper page bg */
   --c-surface: 255 255 255; /* white cards */
   --c-fg: 22 26 33; /* #161a21 near-ink text */
   --c-accent: 15 118 110; /* #0f766e deep teal: 5:1 on paper as text, paper text on it as a fill */
@@ -49,7 +49,7 @@ html.light {
   --c-ok: 4 120 87; /* emerald-700 */
   --c-warn: 180 83 9; /* amber-700 */
   --c-danger: 190 18 60; /* rose-700 */
-  --c-panel: 241 240 233; /* #f1f0e9 sidebar, a shade under the paper */
+  --c-panel: 237 241 248; /* #f1f0e9 sidebar, a shade under the paper */
   --card-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
   --scrim: rgba(22, 26, 33, 0.32);
   color-scheme: light;
@@ -127,3 +127,39 @@ body {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* Shared, deterministic tag colors; both palettes keep text distinct from the tint. */
+.profile-tag {
+  --tag-color: 125 211 252;
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%;
+  min-width: 0; border-radius: 999px; padding: 4px 10px;
+  font-size: 13px; font-weight: 600; line-height: 1.4;
+  color: rgb(var(--tag-color)); background: rgb(var(--tag-color) / .12);
+  border: 1px solid rgb(var(--tag-color) / .25);
+  transition: background-color .15s, border-color .15s;
+}
+.profile-tag:hover, .profile-tag[aria-pressed="true"] { background: rgb(var(--tag-color) / .22); border-color: rgb(var(--tag-color) / .65); }
+.profile-tag:focus-visible { outline: 2px solid rgb(var(--tag-color)); outline-offset: 2px; }
+.profile-tag-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex: none; }
+.profile-tag-count { opacity: .8; font-size: 11px; font-variant-numeric: tabular-nums; }
+.profile-tag[data-tone="1"] { --tag-color: 134 239 172; }
+.profile-tag[data-tone="2"] { --tag-color: 196 181 253; }
+.profile-tag[data-tone="3"] { --tag-color: 253 186 116; }
+.profile-tag[data-tone="4"] { --tag-color: 249 168 212; }
+.profile-tag[data-tone="5"] { --tag-color: 103 232 249; }
+.profile-tag[data-tone="6"] { --tag-color: 253 224 71; }
+.profile-tag[data-tone="7"] { --tag-color: 165 180 252; }
+html.light .profile-tag { --tag-color: 3 105 161; }
+html.light .profile-tag[data-tone="1"] { --tag-color: 21 128 61; }
+html.light .profile-tag[data-tone="2"] { --tag-color: 109 40 217; }
+html.light .profile-tag[data-tone="3"] { --tag-color: 154 52 18; }
+html.light .profile-tag[data-tone="4"] { --tag-color: 157 23 77; }
+html.light .profile-tag[data-tone="5"] { --tag-color: 14 116 144; }
+html.light .profile-tag[data-tone="6"] { --tag-color: 133 77 14; }
+html.light .profile-tag[data-tone="7"] { --tag-color: 67 56 202; }
+.profile-table td { vertical-align: middle; }
+.profile-table tbody tr:last-child { border-bottom: 0; }
+.column-resizer { position: absolute; inset: 3px 0 3px auto; width: 12px; cursor: col-resize; touch-action: none; user-select: none; z-index: 1; }
+.column-resizer::after { content: ""; position: absolute; inset: 5px 5px; background: var(--line-strong); border-radius: 2px; }
+.column-resizer:hover::after, .column-resizer:active::after, .column-resizer:focus-visible::after { background: rgb(var(--c-accent)); }
+.column-resizer:focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: -2px; }

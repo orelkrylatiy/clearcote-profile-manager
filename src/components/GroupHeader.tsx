@@ -52,7 +52,7 @@ export default function GroupHeader({
           type="button"
           onClick={onToggle}
           aria-expanded={!collapsed}
-          className="flex min-w-0 items-center gap-2 rounded-md py-0.5 pr-1.5 text-[11px] font-medium uppercase tracking-wide text-fog/45 hover:text-fog/80"
+          className="flex min-w-0 items-center gap-2 rounded-md py-0.5 pr-1.5 text-sm font-semibold text-fog/80 hover:text-fog/80"
         >
           <span aria-hidden className={"inline-block transition-transform " + (collapsed ? "" : "rotate-90")}>
             ›
@@ -60,7 +60,7 @@ export default function GroupHeader({
           <span className="truncate" data-group-name>
             {name}
           </span>
-          <span className="font-normal normal-case tracking-normal text-fog/30">
+          <span className="font-normal normal-case tracking-normal text-fog/55">
             {count}
             {running > 0 && <span className="text-accent/80"> · {t("{n} running", { n: running })}</span>}
           </span>
