@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceColors, accentStyle } from "./WorkspaceColors";
+import { profileColor } from "@/lib/workspaceColors";
+
 import { useEffect, useRef, useState } from "react";
 import { COLUMNS, COLUMN_KEYS, WIDTH_KEY, normalizeWidths, clampWidth, type Column, type Widths } from "@/lib/tableAppearance";
 import TagPill from "./TagPill";
@@ -32,6 +35,8 @@ function Status({ p }: { p: RowProps }) {
 
 function Row(props: RowProps) {
   const p = props.profile;
+  const { colors } = useWorkspaceColors();
+  const color = profileColor(colors, p);
   const name = displayName(p);
   const geo = geoLabel(p);
   const proxy = proxySummary(p.proxy);
@@ -60,6 +65,7 @@ function Row(props: RowProps) {
   return (
     <tr
       data-row={p.id}
+      style={accentStyle(color)}
       tabIndex={0}
       aria-selected={props.selected}
       onKeyDown={onKeyDown}
@@ -69,7 +75,7 @@ function Row(props: RowProps) {
         props.onDetails?.();
       }}
       className={
-        "group cursor-pointer border-b border-line outline-none transition focus-visible:bg-accent/5 " +
+        "workspace-colored-row group cursor-pointer border-b border-line outline-none transition focus-visible:bg-accent/5 " +
         (props.open ? "bg-elevate " : props.selected ? "bg-accent/5 " : "hover:bg-elevate/60 ")
       }
     >
@@ -90,8 +96,9 @@ function Row(props: RowProps) {
         <Status p={props} />
       </td>
       <td className="min-w-0 px-3 py-3">
-        <div className="truncate text-[15px] font-semibold" title={name}>
-          {name}
+        <div className="flex min-w-0 items-center gap-2 text-[15px] font-semibold" title={name}>
+          {color && <span className="workspace-color-dot" aria-hidden="true" />}
+          <span className="truncate">{name}</span>
         </div>
         {p.group && <div className="mt-0.5 truncate text-xs text-fog/55">{p.group}</div>}
       </td>

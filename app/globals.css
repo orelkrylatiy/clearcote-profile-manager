@@ -163,3 +163,21 @@ html.light .profile-tag[data-tone="7"] { --tag-color: 67 56 202; }
 .column-resizer::after { content: ""; position: absolute; inset: 5px 5px; background: var(--line-strong); border-radius: 2px; }
 .column-resizer:hover::after, .column-resizer:active::after, .column-resizer:focus-visible::after { background: rgb(var(--c-accent)); }
 .column-resizer:focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: -2px; }
+
+/* UI accents only: separate from running/error status and browser configuration. */
+.workspace-colored-card { background-image: linear-gradient(155deg, color-mix(in srgb, var(--workspace-color, transparent) 14%, transparent), transparent 68%); box-shadow: inset 0 3px 0 var(--workspace-color, transparent), var(--card-shadow); }
+.workspace-colored-row { background-image: linear-gradient(90deg, color-mix(in srgb, var(--workspace-color, transparent) 12%, transparent), transparent 70%); }
+.workspace-colored-row td:first-child { box-shadow: inset 3px 0 0 var(--workspace-color, transparent); }
+.workspace-color-preview { background-image: linear-gradient(110deg, color-mix(in srgb, var(--workspace-color, transparent) 15%, transparent), transparent 80%); box-shadow: inset 3px 0 0 var(--workspace-color, transparent); }
+.workspace-color-dot { display: inline-block; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--workspace-color, var(--line-strong)); }
+.workspace-color-control { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 26px; border: 1px solid var(--line); border-radius: 7px; }
+.workspace-color-control:hover, .workspace-color-control:focus-visible { border-color: rgb(var(--c-accent)); outline: none; background: var(--elevate); }
+.workspace-tag { color: rgb(var(--c-fg) / .92); background: color-mix(in srgb, var(--workspace-color, transparent) 17%, transparent); border-color: color-mix(in srgb, var(--workspace-color, transparent) 55%, var(--line)); }
+.workspace-tag .profile-tag-dot { background: var(--workspace-color, var(--line-strong)); }
+.workspace-tag:hover, .workspace-tag[aria-pressed="true"] { background: color-mix(in srgb, var(--workspace-color, transparent) 28%, var(--elevate)); border-color: var(--workspace-color, var(--line-strong)); }
+.workspace-tag:focus-visible { outline-color: var(--workspace-color, rgb(var(--c-accent))); }
+.workspace-color-swatch[aria-pressed="true"], .workspace-color-swatch:focus-visible { outline: 2px solid rgb(var(--c-fg)); outline-offset: 3px; }
+.workspace-color-dialog button[aria-pressed="true"]:not(.workspace-color-swatch) { border-color: rgb(var(--c-accent)); }
+
+.workspace-color-control .workspace-color-dot, .workspace-tag[data-neutral] .profile-tag-dot { border: 1px solid var(--line-strong); }
+.workspace-tag { flex: 0 1 auto; }

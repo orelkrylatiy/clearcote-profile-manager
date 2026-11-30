@@ -254,6 +254,9 @@
   "Across all categories. Clear the search to go back.": [
     "src/components/ProfileEditor.tsx"
   ],
+  "Actions": [
+    "src/components/ProfileTable.tsx"
+  ],
   "Add .crx file…": [
     "src/components/ExtensionsView.tsx"
   ],
@@ -465,7 +468,8 @@
     "src/components/ExtensionsView.tsx"
   ],
   "Automatic": [
-    "src/components/SettingsModal.tsx"
+    "src/components/SettingsModal.tsx",
+    "src/components/WorkspaceColors.tsx"
   ],
   "Avail height": [
     "src/lib/fields.ts"
@@ -604,7 +608,8 @@
     "src/components/StepEditor.tsx",
     "src/components/StorageSection.tsx",
     "src/components/TasksView.tsx",
-    "src/components/TemplateDialogs.tsx"
+    "src/components/TemplateDialogs.tsx",
+    "src/components/WorkspaceColors.tsx"
   ],
   "Canvas 2D noise": [
     "src/lib/fields.ts"
@@ -742,6 +747,13 @@
   ],
   "Choose another…": [
     "src/components/ProfileEditor.tsx"
+  ],
+  "Choose color": [
+    "app/page.tsx",
+    "src/components/GroupHeader.tsx",
+    "src/components/ProfileCard.tsx",
+    "src/components/Sidebar.tsx",
+    "src/components/WorkspaceColors.tsx"
   ],
   "Choose file…": [
     "src/components/MigrateDialog.tsx"
@@ -925,6 +937,12 @@
   "Code now:": [
     "src/components/TotpField.tsx"
   ],
+  "Color palette": [
+    "src/components/WorkspaceColors.tsx"
+  ],
+  "Colors are saved on this computer and do not change browser settings.": [
+    "src/components/WorkspaceColors.tsx"
+  ],
   "Colour depth": [
     "src/lib/fields.ts"
   ],
@@ -1099,6 +1117,9 @@
   "Custom binary": [
     "src/components/SettingsModal.tsx",
     "src/lib/launchTarget.ts"
+  ],
+  "Custom color": [
+    "src/components/WorkspaceColors.tsx"
   ],
   "Custom…": [
     "src/components/ProfileEditor.tsx"
@@ -2392,6 +2413,9 @@
   "No cloud browser is free right now": [
     "src/lib/launchError.ts"
   ],
+  "No color": [
+    "src/components/WorkspaceColors.tsx"
+  ],
   "No device in the library fits this computer.": [
     "src/components/DevicesView.tsx"
   ],
@@ -3230,7 +3254,8 @@
     "src/components/ExtensionsView.tsx",
     "src/components/SettingsModal.tsx",
     "src/components/TasksSection.tsx",
-    "src/components/TasksView.tsx"
+    "src/components/TasksView.tsx",
+    "src/components/WorkspaceColors.tsx"
   ],
   "Save & launch": [
     "src/components/ProfileEditor.tsx"
@@ -3525,7 +3550,8 @@
   "Show only profiles tagged #{tag}": [
     "src/components/ProfileCard.tsx",
     "src/components/ProfileTable.tsx",
-    "src/components/Sidebar.tsx"
+    "src/components/Sidebar.tsx",
+    "src/components/TagPill.tsx"
   ],
   "Show only profiles whose browser is open": [
     "src/components/Sidebar.tsx"

@@ -1,5 +1,7 @@
 "use client";
 
+import WorkspaceColors, { useWorkspaceColors } from "@/components/WorkspaceColors";
+
 import UiIcon from "@/components/UiIcon";
 
 import { needsHelper, ACCOUNT_WHY } from "@/lib/webPreview";
@@ -164,7 +166,7 @@ export default function Page() {
   useLocale();
   return (
     <ConfirmProvider>
-      <Manager />
+      <WorkspaceColors><Manager /></WorkspaceColors>
     </ConfirmProvider>
   );
 }
@@ -175,6 +177,7 @@ const CLOUD_TOPUP_URL = "https://www.clearcotelabs.com/dashboard/browsers";
 function Manager() {
   useLocale();
   const confirm = useConfirm();
+  const appearance = useWorkspaceColors();
   const [profiles, setProfiles] = useState<Profile[]>([]);
   // The OS, read after mount: the page is prerendered, and a label that differed between the
   // prerender and a Mac's first render would be a hydration mismatch React leaves unpatched.
@@ -1017,6 +1020,7 @@ function Manager() {
   }
   async function renameGroup(key: string, from: string, to: string) {
     const n = await api.profiles.renameGroup(from, to);
+    if (n > 0) appearance.renameGroup(from, to);
     // Keep its place and fold state under the new name.
     const newKey = groupKey(to);
     const swapKey = (list: string[]) => list.map((k) => (k === key ? newKey : k)).filter((k, i, a) => k && a.indexOf(k) === i);
@@ -1235,6 +1239,7 @@ function Manager() {
       onCloudStop: () => void cloudStop(p),
       onCloudOpen: () => void cloudOpen(p),
       onEdit: (field) => openEditor(p, field),
+      onColor: () => { setSidebarOpen(false); appearance.open({ scope: "profile", names: [p.id], label: displayName(p) }); },
       onDuplicate: () => duplicate(p),
       onSaveTemplate: () => setSaveTplFor(p),
       onDelete: () => remove(p),
@@ -1482,6 +1487,7 @@ function Manager() {
   const dotTone = { ok: "bg-accent", warn: "bg-warn", muted: "bg-fog/30" }[pill.tone];
   const sidebar = (
     <Sidebar
+      onColor={(scope, name) => { setSidebarOpen(false); appearance.open({ scope, names: [name], label: name }); }}
       page={page}
       onPage={(p) => {
         setPage(p);
@@ -1902,6 +1908,7 @@ function Manager() {
                     onToggle={() => toggleCollapse(sec.key)}
                     onFilter={() => setGroupFilter({ key: sec.key, name: sec.group ?? t("No group") })}
                     onRename={() => setPrompt({ kind: "rename-group", key: sec.key, name: sec.group ?? "" })}
+                    onColor={sec.group ? () => appearance.open({ scope: "group", names: [sec.group!], label: sec.group! }) : undefined}
                     onMove={(dir) => moveGroupBy(sec.key, dir)}
                     onUngroup={() => void renameGroup(sec.key, sec.group ?? "", "")}
                   />
@@ -1933,7 +1940,7 @@ function Manager() {
         <div
           role="region"
           aria-label={t("Selected profiles")}
-          className="fixed inset-x-0 bottom-0 z-30 border-t border-line-strong bg-surface/95 px-4 py-2.5 backdrop-blur md:left-60"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-line-strong bg-surface/95 px-4 py-2.5 backdrop-blur md:left-64"
           style={{ paddingBottom: "calc(0.625rem + env(safe-area-inset-bottom, 0px))" }}
         >
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2">
@@ -1946,6 +1953,9 @@ function Manager() {
             </button>
             <button className={btnGhost} onClick={() => setPrompt({ kind: "set-group" })}>
               {t("Set group…")}
+            </button>
+            <button className={btnGhost} onClick={() => appearance.open({ scope: "profile", names: [...selected], label: t("{n} selected", { n: selected.size }) })}>
+              {t("Choose color")}
             </button>
             <button className={btnGhost} onClick={() => setPrompt({ kind: "add-tag" })}>
               {t("Add tag…")}

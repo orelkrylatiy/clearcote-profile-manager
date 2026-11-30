@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceColors, accentStyle } from "./WorkspaceColors";
+import { namedColor } from "@/lib/workspaceColors";
+
 import TagPill from "./TagPill";
 import UiIcon from "./UiIcon";
 
@@ -41,6 +44,7 @@ function Count({ n, tone }: { n: number; tone?: "warn" }) {
 
 export default function Sidebar(props: {
   page: PageKey;
+  onColor?: (scope: "group" | "tag", name: string) => void;
   onPage: (p: PageKey) => void;
   view: ViewKey;
   onView: (v: ViewKey) => void;
@@ -64,6 +68,7 @@ export default function Sidebar(props: {
   /** Bottom row: the build pill, theme, shortcuts, settings. */
   footer: React.ReactNode;
 }) {
+  const { colors } = useWorkspaceColors();
   const views: ViewKey[] = ["all", "running", "attention", "recent"];
   const profilesPage = props.page === "profiles";
   return (
@@ -161,10 +166,11 @@ export default function Sidebar(props: {
             <div className={head}>{t("Groups")}</div>
             {props.groups.map((g) => {
               const active = profilesPage && props.group === g.key;
+              const color = namedColor(colors, "group", g.name);
               return (
+                <div key={g.key} className="flex min-w-0 items-center gap-1">
                 <button
-                  key={g.key}
-                  className={`${item} ${active ? on : off}`}
+                  className={`${item} min-w-0 flex-1 ${active ? on : off}`}
                   aria-pressed={active}
                   aria-label={t("{name} (group)", { name: g.name })}
                   title={t("Show only this group")}
@@ -176,6 +182,8 @@ export default function Sidebar(props: {
                   <span className="flex min-w-0 items-center gap-2"><UiIcon name="folder" /><span className="truncate">{g.name}</span></span>
                   <Count n={g.count} />
                 </button>
+                {props.onColor && <button type="button" className="workspace-color-control" style={accentStyle(color)} aria-label={t("Choose color") + ": " + g.name} title={t("Choose color")} onClick={() => props.onColor?.("group", g.name)}><span className="workspace-color-dot" aria-hidden="true" /></button>}
+                </div>
               );
             })}
           </>
@@ -185,13 +193,16 @@ export default function Sidebar(props: {
           <>
             <div className={head}>{t("Tags")}</div>
             <div className="flex flex-wrap gap-1.5 px-2">
-              {props.tags.slice(0, 30).map(({ tag, count }) => {
+              {props.tags.map(({ tag, count }) => {
                 const active = profilesPage && props.tag?.toLowerCase() === tag.toLowerCase();
                 return (
-                  <TagPill key={tag} tag={tag} count={count} active={active} onClick={() => {
+                  <div key={tag} className="flex min-w-0 max-w-full items-center gap-0.5">
+                  <TagPill tag={tag} count={count} active={active} onClick={() => {
                     props.onPage("profiles");
                     props.onTag(active ? null : tag);
                   }} />
+                  {props.onColor && <button type="button" className="workspace-color-control" style={accentStyle(namedColor(colors, "tag", tag))} aria-label={t("Choose color") + ": #" + tag} title={t("Choose color")} onClick={() => props.onColor?.("tag", tag)}><span className="workspace-color-dot" aria-hidden="true" /></button>}
+                  </div>
                 );
               })}
             </div>

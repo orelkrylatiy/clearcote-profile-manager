@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceColors, accentStyle } from "./WorkspaceColors";
+import { profileColor } from "@/lib/workspaceColors";
+
 import TagPill from "./TagPill";
 
 // One profile's details beside the list: what it is, where it exits, what is wrong with it and the
@@ -36,6 +39,8 @@ export default function ProfileInspector(
   },
 ) {
   const p = props.profile;
+  const { colors } = useWorkspaceColors();
+  const color = profileColor(colors, p);
   const name = displayName(p);
   const geo = geoLabel(p);
   const proxy = proxySummary(p.proxy);
@@ -62,7 +67,7 @@ export default function ProfileInspector(
         }
       }}
     >
-      <div className="flex items-start gap-2 border-b border-line px-4 py-3">
+      <div className="workspace-color-preview flex items-start gap-2 border-b border-line px-4 py-3" style={accentStyle(color)}>
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-base font-semibold" title={name}>
             {name}

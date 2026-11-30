@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceColors, accentStyle } from "./WorkspaceColors";
+import { namedColor } from "@/lib/workspaceColors";
+
 // A group's heading: click it to fold the group away; its ⋯ menu filters to it, renames it (every
 // profile in it at once — groups used to be free text you retyped on each profile), moves it, or
 // dissolves it.
@@ -18,6 +21,7 @@ export default function GroupHeader({
   onToggle,
   onFilter,
   onRename,
+  onColor,
   onMove,
   onUngroup,
 }: {
@@ -32,10 +36,14 @@ export default function GroupHeader({
   onToggle: () => void;
   onFilter: () => void;
   onRename: () => void;
+  onColor?: () => void;
   onMove: (dir: -1 | 1) => void;
   onUngroup: () => void;
 }) {
+  const { colors } = useWorkspaceColors();
+  const color = isGroup ? namedColor(colors, "group", name) : undefined;
   const items: (MenuItem | "separator")[] = [{ label: t("Show only this group"), onSelect: onFilter }];
+  if (onColor) items.push({ label: t("Choose color"), onSelect: onColor });
   if (isGroup) {
     items.push(
       { label: t("Rename group…"), onSelect: onRename },
@@ -57,6 +65,7 @@ export default function GroupHeader({
           <span aria-hidden className={"inline-block transition-transform " + (collapsed ? "" : "rotate-90")}>
             ›
           </span>
+          {color && <span className="workspace-color-dot" style={accentStyle(color)} aria-hidden="true" />}
           <span className="truncate" data-group-name>
             {name}
           </span>

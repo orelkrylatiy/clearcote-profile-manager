@@ -1,5 +1,8 @@
 "use client";
 
+import { useWorkspaceColors, accentStyle } from "./WorkspaceColors";
+import { profileColor } from "@/lib/workspaceColors";
+
 import TagPill from "./TagPill";
 
 // One profile in the list.
@@ -39,6 +42,7 @@ export interface CardProps {
   /** Bring its viewer window forward. */
   onCloudOpen: () => void;
   onEdit: (field?: string) => void;
+  onColor?: () => void;
   onDuplicate: () => void;
   /** Save this profile's settings as a template for new profiles. */
   onSaveTemplate: () => void;
@@ -83,6 +87,7 @@ export function profileMenuItems(props: CardProps): (MenuItem | "separator")[] {
       : !running && !launching && !cloudStarting
         ? [{ label: t("Run in the cloud"), onSelect: props.onCloudStart }, "separator" as const]
         : []),
+    ...(props.onColor ? [{ label: t("Choose color"), onSelect: props.onColor }] : []),
     { label: t("Duplicate"), onSelect: props.onDuplicate },
     { label: t("Save as template…"), onSelect: props.onSaveTemplate },
     { label: t("Export…"), onSelect: props.onExport },
@@ -140,6 +145,8 @@ function CloudGlyph({ className = "h-3.5 w-3.5" }: { className?: string }) {
 
 export default function ProfileCard(props: CardProps) {
   const { profile: p, running, launching, download, notice, current, cloud, cloudStarting } = props;
+  const { colors } = useWorkspaceColors();
+  const color = profileColor(colors, p);
   const inCloud = !!cloud;
   /** Busy anywhere: on this PC or in the cloud. Deleting waits for both. */
   const busy = running || inCloud || cloudStarting;
@@ -175,6 +182,7 @@ export default function ProfileCard(props: CardProps) {
   return (
     <article
       data-card={p.id}
+      style={accentStyle(color)}
       tabIndex={0}
       aria-label={(() => {
         const base = running
@@ -188,7 +196,7 @@ export default function ProfileCard(props: CardProps) {
       className={
         // focus-within:z-20 — an open ⋯ menu holds focus, and without raising its card the NEXT card
         // (positioned, later in the DOM) painted over the menu's lower items.
-        "group relative flex flex-col rounded-2xl border bg-surface p-5 shadow-card outline-none transition duration-200 focus-within:z-20 " +
+        "workspace-colored-card group relative flex flex-col rounded-2xl border bg-surface p-5 shadow-card outline-none transition duration-200 focus-within:z-20 " +
         "focus-visible:border-accent/60 focus-visible:ring-2 focus-visible:ring-accent/40 " +
         (props.selected
           ? "border-accent/70 bg-accent/5"
