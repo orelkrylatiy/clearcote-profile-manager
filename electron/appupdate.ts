@@ -21,7 +21,7 @@ import path from "node:path";
 import { Readable, Transform } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-export const REPO = "clearcotelabs/clearcote-profile-manager";
+export const REPO = "orelkrylatiy/clearcote-profile-manager";
 const API = `https://api.github.com/repos/${REPO}/releases/latest`;
 /**
  * Whether the app asks GitHub for a newer release when it starts. On unless the person turned it

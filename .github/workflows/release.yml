@@ -7,7 +7,14 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    branches: [main]
+    paths: [package.json]
+
   workflow_dispatch: {}
+
+concurrency:
+  group: release-${{ github.repository }}-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: write # create the release + upload assets
@@ -55,6 +62,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Check types and tests (Linux)
+        if: matrix.name == 'linux'
+        run: |
+          npm run typecheck
+          npm test
+
       - name: Package (electron-builder)
         run: npm run dist
         env:
@@ -73,10 +86,24 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
-      # The tag is "v0.12.0" but every artifact is named "0.12.0" — pasting the tag into the
-      # verify commands below hands people a filename that does not exist.
-      - name: Resolve the bare version
-        run: echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - name: Resolve release version and verify tag
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$VERSION" ]]; then
+            echo "Tag does not match package version" >&2
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+      - name: Refuse to overwrite an existing published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists. Bump package version before releasing." >&2
+            exit 1
+          fi
 
       - name: Download every platform's artifacts
         uses: actions/download-artifact@v4
@@ -108,7 +135,9 @@ jobs:
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: Clearcote Profile Manager ${{ github.ref_name }}
+          tag_name: v${{ env.VERSION }}
+          target_commitish: ${{ github.sha }}
+          name: Clearcote Profile Manager (fork) v${{ env.VERSION }}
           fail_on_unmatched_files: true
           files: |
             release/*.exe
@@ -118,7 +147,7 @@ jobs:
             release/*.dmg
             release/SHA256SUMS.txt
           body: |
-            **Clearcote Profile Manager** — a desktop app to create, save, organize, and launch
+            **Independent fork of Clearcote Profile Manager** — includes custom profile, group and tag colors and resizable tables. This is a desktop app to create, save, organize, and launch
             [Clearcote](https://github.com/clearcotelabs/clearcote-browser) browser identities.
 
             ## Download

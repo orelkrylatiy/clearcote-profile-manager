@@ -6,7 +6,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { compareVersions, pickAsset, parseSums, downloadUpdate, type UpdateAsset, type UpdateInfo } from "../electron/appupdate";
+import { REPO, compareVersions, pickAsset, parseSums, downloadUpdate, type UpdateAsset, type UpdateInfo } from "../electron/appupdate";
 
 // One test below damages the file on its way to disk, to check what the error then says. Only the
 // write stream the updater opens is wrapped, and only while `damage.next` is set.
@@ -375,5 +375,12 @@ describe("downloadUpdate — progress sent to the window never reorders the file
     expect(r.error).toMatch(/^The download matched the published SHA-256, but the file saved to disk does not/);
     expect(r.error).not.toMatch(/Checksum mismatch/);
     expect(r.path).toBeUndefined();
+  });
+});
+
+
+describe("fork update channel", () => {
+  it("only checks the fork for manager releases", () => {
+    expect(REPO).toBe("orelkrylatiy/clearcote-profile-manager");
   });
 });
